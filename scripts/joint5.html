@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三源联合训练 · 口腔图像研究</title>
+<style>
+:root{--ink:#112f38;--sub:#58717a;--teal:#007b71;--blue:#4663c0;--line:#dce5e6;--rust:#b55c1c}
+*{box-sizing:border-box}body{margin:0;background:#f2f6f6;color:var(--ink);font:14px/1.55 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1260px;margin:auto;padding:26px 30px 38px}header,.flex,.top,.tabs,.key{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:.3px}h2{font-size:16px}small,.sub{font-size:12px;color:var(--sub)}
+.brand{display:flex;align-items:center;gap:14px}.logo{background:#006e68;padding:9px;display:grid;border-radius:13px}
+.live{display:inline-flex;align-items:center;gap:7px;border-radius:24px;background:#def4ed;color:#06655b;font-weight:bold;padding:6px 13px}.live:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+section,article{background:white;border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+section,.row{margin-top:16px}.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.hero{background:linear-gradient(116deg,#0e3542,#125850);color:white;border:0;padding:20px 26px}
+.hero .sub,.hero small{color:#b5d4d4}.hero h2{font-size:20px}.pct{font:600 27px/1.3 Arial}.rail{height:6px;background:#ffffff24;border-radius:8px;margin:14px 0 17px;overflow:hidden}.rail div{height:100%;background:#6fe2c6}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.step{display:flex;align-items:center;gap:10px;color:#bed0d5}.num{border:1px solid #71a19f;border-radius:50%;width:28px;height:28px;text-align:center;line-height:26px;font:14px/26px Arial}.past .num{color:#8ee6d1;border-color:#7cd3bd}.current .num{color:#093b43;background:#7fe8ce;border-color:#7fe8ce}.current,.past{color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 5px}.stats>div{padding:0 20px;border-left:1px solid var(--line)}.stats>div:first-child{border:0}.stats strong{display:block;font:600 28px/1.4 Arial}
+.key{font-size:12px;justify-content:flex-start;color:var(--sub)}.key i{display:inline-block;width:15px;height:3px;vertical-align:middle;margin-right:6px;border-radius:3px}
+.chart{width:100%;display:block;margin-top:6px;overflow:visible}.chart text{font:11px 'Microsoft YaHei',sans-serif;fill:#59717a}.chart circle{cursor:crosshair}.chart circle:hover{r:5;stroke:white;stroke-width:1}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;margin-top:12px}td,th{padding:8px 6px;border-bottom:1px solid #e8eeee}th{color:var(--sub);font-weight:500}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0}
+.tabs{justify-content:flex-start;gap:4px}button{cursor:pointer;background:#edf3f3;color:#37616a;border-radius:7px;padding:7px 12px;border:0;font:600 13px Arial}button.active{background:#076e66;color:white}
+#compare td{padding:9px 4px}.delta{font-weight:bold}.pos{color:#007568}.neg{color:#aa491a}
+.matrix td,.matrix th{text-align:center;border:2px solid white;border-radius:5px}.matrix td:first-child{text-align:left}.matrix td{font-weight:600}
+.note{font-size:12px;line-height:1.8;color:var(--sub);margin-top:12px}.tag{color:#00766d;font-weight:600}.line{height:8px;display:flex;border-radius:10px;overflow:hidden;margin:16px 0 8px}.line i{display:block;height:100%}
+footer{color:var(--sub);padding:18px 0;font-size:12px}.meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:860px){main{padding:14px}.row{grid-template-columns:1fr}.flow{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:1fr 1fr;gap:12px}.stats>div:nth-child(3){border:0}h1{font-size:22px}.hero,article,section{padding:15px}.step{font-size:12px}.num{display:none}td,th{padding:6px 3px;font-size:12px}.stats strong{font-size:23px}}
+@media(min-width:620px) and (max-width:860px){
+.flow{grid-template-columns:repeat(5,1fr)}.stats{grid-template-columns:repeat(4,1fr);gap:0}.stats>div:nth-child(3){border-left:1px solid var(--line)}.stats>div{padding:0 12px}
+.step.current{background:#ffffff19;border-radius:6px}.step{padding:3px 5px}.step.current>div{color:#8affdc;font-weight:600}}
+</style></head><body><main>
+<header><div class="brand"><div class="logo"><svg width="28" height="28" viewBox="0 0 32 32" fill="none" stroke="#a0f9e1" stroke-width="2.1"><path d="M5 6L17 16L5 26M5 16H27"/><g fill="#0a736a"><circle cx="5" cy="6" r="2.8"/><circle cx="5" cy="16" r="2.8"/><circle cx="5" cy="26" r="2.8"/><circle cx="26" cy="16" r="4"/></g></svg></div><div><h1>口腔照片 · 三源联合训练</h1><div class="sub">DenseNet-121　/　整图五分类　/　种子 42</div></div></div>
+<div class="meta"><span id="id" class="sub"></span><div class="live" id="badge"></div></div></header>
+<section class="hero"><div class="flex"><div><h2 id="headline"></h2><div class="sub" id="detail"></div></div><div id="progress" class="pct"></div></div><div class="rail"><div id="bar"></div></div><div class="flow" id="flow"></div></section>
+<section class="stats" id="stats"></section>
+<div class="row"><article><div class="flex"><h2>损失变化</h2><div class="key"><span><i style="background:var(--teal)"></i>训练</span><span><i style="background:var(--blue)"></i>验证</span></div></div><div id="loss"></div><div class="sub">训练使用标签平滑。按类别和来源加权的验证交叉熵最低时保存权重。</div></article>
+<article><div class="flex"><h2>验证表现</h2><div class="key"><span><i style="background:var(--teal)"></i>准确率</span><span><i style="background:var(--blue)"></i>宏平均 F1</span></div></div><div id="score"></div><div class="sub">虚线标记当前最佳轮次。悬停在数据点上可查看当轮数值。</div></article></div>
+<div id="result"></div>
+<div class="row"><article><div class="flex"><h2>数据划分</h2><small>图像数量</small></div><div id="sources"></div></article>
+<article><div class="flex"><h2>训练记录</h2><small>最近 5 轮</small></div><div id="log"></div><div class="note" id="gpu"></div></article></div>
+<footer>普通可见光照片 · 同来源留出评估 · 未确认全部患者独立性 · OCA 指广义口腔癌 · 仅供研究</footer>
+</main><script>
+const d=/*SNAPSHOT*/{}, $=id=>document.getElementById(id), h=d.history, best=h[d.best-1], last=h.at(-1), done=d.phase==='done', err=d.phase==='failed';
+const dec=n=>n==null?'—':n.toFixed(4), pct=n=>n==null?'—':(100*n).toFixed(2)+'%', num=n=>Number(n).toLocaleString('en-US'), clock=s=>Math.floor(s/60)+' 分 '+Math.floor(s%60)+' 秒';
+const labels=['数据核验','分类头训练','局部解冻','全网微调','留出评估'], sub=['划分与去重','第 1–5 轮','第 6–15 轮','第 16–30 轮','按来源复核'];
+let stage=(done||d.phase==='evaluate')?4:(d.stage||0);
+let stale=!done&&!err&&Date.now()/1000-d.updated>100;
+$('id').textContent=d.name+'　·　'+new Date(d.updated*1000).toLocaleTimeString('zh-CN',{hour12:false});
+$('badge').textContent=done?'已完成':err?'运行异常':stale?'等待更新':'实时更新';
+if(err||stale)$('badge').style.cssText='background:#fbe8d5;color:#a64919';
+let progress=done?100:Math.min(99,Math.floor(100*((d.epoch||1)-1+(d.step||0)/(d.steps||1))/d.total));
+$('progress').textContent=progress+'%';$('bar').style.width=progress+'%';
+$('headline').textContent=err?'训练中断 · '+d.error:done?'训练与评估完成　·　第 '+d.best+' 轮权重入选':labels[stage]+(d.epoch&&stage<4?'　·　第 '+d.epoch+' / '+d.total+' 轮':'');
+$('detail').textContent='用时 '+clock(d.elapsed)+(done?'　/　实际完成 '+h.length+' 轮　/　权重已重新加载核验':d.step?'　/　批次 '+d.step+' / '+d.steps+'　/　学习率 '+d.lr+'　/　当前训练损失 '+dec(d.current_loss):'　/　正在读取数据与模型');
+$('flow').innerHTML=labels.map((v,i)=>'<div class="step '+(i<stage||done?'past':i===stage?'current':'')+'"><span class="num">'+(i<stage||done?'✓':'0'+(i+1))+'</span><div>'+v+'<br><small>'+sub[i]+'</small></div></div>').join('');
+let stats=done?[['湖南测试准确率',pct(d.results.Hunan.acc)],['湖南测试宏 F1',dec(d.results.Hunan.f1)],['湖南测试宏 AUROC',dec(d.results.Hunan.auc)],['最佳验证损失',dec(best.val_ce)]]:[['最新验证准确率',pct(last?.val_acc)],['最新验证宏 F1',dec(last?.f1)],['最佳验证损失',dec(best?.val_ce)],['已选轮次',d.best||'—']];
+$('stats').innerHTML=stats.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
+function chart(id,keys,percent){
+ let w=505,H=204, x=e=>44+(e-1)*445/(d.total-1), max=percent?1:Math.max(1,...h.flatMap(r=>keys.map(k=>r[k])))*1.07, y=v=>174-155*v/max;
+ let svg='<svg class="chart" viewBox="0 0 505 204">';
+ for(let i=0;i<=4;i++){let v=max*i/4;svg+='<path d="M44 '+y(v)+'H490" stroke="#e6eded"/><text x="36" y="'+(y(v)+4)+'" text-anchor="end">'+(percent?Math.round(v*100)+'%':v.toFixed(2))+'</text>'}
+ for(let e of [1,5,10,15,20,25,30])svg+='<text x="'+x(e)+'" y="194" text-anchor="middle">'+e+'</text>';
+ if(best)svg+='<path d="M'+x(d.best)+' 10V174" stroke="#ce7b34" stroke-width="1.6" stroke-dasharray="4 4"/>';
+ keys.forEach((k,i)=>{let color=i?'#4663c0':'#007b71';
+ svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" points="'+h.map(r=>x(r.epoch)+','+y(r[k])).join(' ')+'"/>';
+ h.forEach(r=>{svg+='<circle fill="'+color+'" cx="'+x(r.epoch)+'" cy="'+y(r[k])+'" r="2.5"><title>第 '+r.epoch+' 轮 · '+(percent?(i?'宏 F1 ':'准确率 '):(i?'验证损失 ':'训练损失 '))+(percent?pct(r[k]):dec(r[k]))+'</title></circle>'})});
+ $(id).innerHTML=svg+'</svg>';
+}
+chart('loss',['train_loss','val_ce'],false);chart('score',['val_acc','f1'],true);
+function table(head,rows,cls=''){return '<table class="'+cls+'"><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+let counts=Object.entries(d.counts||{}), totals=['train','val','test'].map(k=>counts.reduce((s,[,r])=>s+r[k],0));
+$('sources').innerHTML='<div class="line">'+totals.map((n,i)=>'<i style="width:'+100*n/(totals.reduce((a,b)=>a+b)||1)+'%;background:'+['#007b71','#599ace','#e4a560'][i]+'"></i>').join('')+'</div>'+table(['来源','训练','验证','留出'],[...counts.map(([n,r])=>[n,num(r.train),num(r.val),num(r.test)]),['合计',...totals.map(num)]]);
+$('log').innerHTML=table(['轮次','验证损失','准确率','宏 F1','用时'],h.slice(-5).reverse().map(r=>[r.epoch+(r.epoch===d.best?' ★':''),dec(r.val_ce),pct(r.val_acc),dec(r.f1),r.seconds.toFixed(1)+'s']));
+$('gpu').textContent=(d.gpu||'正在初始化 GPU')+(d.memory?'　·　最近训练批次显存占用 '+d.memory+' GiB':'');
+if(done){
+ let sources=Object.keys(d.results);
+ $('result').innerHTML='<section><div class="flex"><h2>留出集复核</h2><div class="tabs">'+sources.map((s,i)=>'<button data-n="'+i+'">'+s+'</button>').join('')+'</div></div><div class="row"><div id="compare"></div><div id="matrix"></div></div><div class="note" id="comment"></div></section>';
+ function select(i){
+  let r=d.results[sources[i]];
+  document.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j));
+  $('compare').innerHTML='<div class="tag">同一批图片的召回率对比 · '+r.n+' 张</div>'+table(['类别','原基线','联合训练','变化 / 百分点','命中'],d.classes.filter(c=>r.recalls[c]).map(c=>{
+   let {n,old,hit}=r.recalls[c],v=100*(hit-old)/n;return [c,pct(old/n),pct(hit/n),'<span class="delta '+(v<0?'neg':'pos')+'">'+(v>0?'+':'')+v.toFixed(2)+'</span>',hit+'/'+n]}));
+  $('matrix').innerHTML='<div class="tag">混淆矩阵 · 行为真实标签，列为预测</div><table class="matrix"><tr><th></th>'+d.classes.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+r.matrix.map((row,j)=>{let n=row.reduce((a,b)=>a+b,0);return !n?'':'<tr><td>'+d.classes[j]+'</td>'+row.map(v=>'<td style="background:rgba(0,112,104,'+(.05+.90*v/n)+');color:'+(v/n>.55?'white':'#123640')+'">'+v+'</td>').join('')+'</tr>'}).join('')+'</table>';
+  $('comment').textContent=['沿用湖南原测试图。该集合此前已做过评估，适用于基线对照。','只评估白斑和扁平苔藓。官方验证图片及其相似组均未参与训练。','正常照片按可核对的编号和相似组拆分。20 张癌症照片全部留作复核，未核实其患者身份。'][i]+'　三个来源均有训练样本，结果不能代表新中心泛化能力。';
+ }
+ document.querySelectorAll('button').forEach(b=>b.onclick=()=>select(+b.dataset.n));
+ select(0);
+}else if(!err){setTimeout(()=>location.reload(),stale?15000:3500)}
+</script></body></html>
