@@ -40,6 +40,18 @@ footer{color:var(--sub);padding:18px 0;font-size:12px}.meta{display:flex;align-i
 const d=/*SNAPSHOT*/{}, $=id=>document.getElementById(id), h=d.history, best=h[d.best-1], last=h.at(-1), done=d.phase==='done', err=d.phase==='failed';
 const dec=n=>n==null?'—':n.toFixed(4), pct=n=>n==null?'—':(100*n).toFixed(2)+'%', num=n=>Number(n).toLocaleString('en-US'), clock=s=>Math.floor(s/60)+' 分 '+Math.floor(s%60)+' 秒';
 const labels=['数据核验','分类头训练','局部解冻','全网微调','留出评估'], sub=['划分与去重','第 1–5 轮','第 6–15 轮','第 16–30 轮','按来源复核'];
+if(d.opt){
+ document.querySelector('h1').textContent='三源联合训练 · 模型对照';
+ document.querySelector('.brand .sub').textContent='ResNet-50　/　均衡抽样　/　种子 42';
+ sub.splice(1,4,'第 1–3 轮','第 4–10 轮','第 11–18 轮','验证选模与复核');
+ labels[4]='模型对照';
+}
+if(d.longrun){
+ document.querySelector('h1').textContent='公开数据五分类 · 验收对照';
+ document.querySelector('.brand .sub').textContent='ResNet-50　/　余弦退火　/　种子 42';
+ sub.splice(1,4,'第 1–20 轮','第 21–60 轮','最多 40 轮','按验证损失选模');
+ labels[4]='验收对照';
+}
 let stage=(done||d.phase==='evaluate')?4:(d.stage||0);
 let stale=!done&&!err&&Date.now()/1000-d.updated>100;
 $('id').textContent=d.name+'　·　'+new Date(d.updated*1000).toLocaleTimeString('zh-CN',{hour12:false});
@@ -47,16 +59,16 @@ $('badge').textContent=done?'已完成':err?'运行异常':stale?'等待更新':
 if(err||stale)$('badge').style.cssText='background:#fbe8d5;color:#a64919';
 let progress=done?100:Math.min(99,Math.floor(100*((d.epoch||1)-1+(d.step||0)/(d.steps||1))/d.total));
 $('progress').textContent=progress+'%';$('bar').style.width=progress+'%';
-$('headline').textContent=err?'训练中断 · '+d.error:done?'训练与评估完成　·　第 '+d.best+' 轮权重入选':labels[stage]+(d.epoch&&stage<4?'　·　第 '+d.epoch+' / '+d.total+' 轮':'');
-$('detail').textContent='用时 '+clock(d.elapsed)+(done?'　/　实际完成 '+h.length+' 轮　/　权重已重新加载核验':d.step?'　/　批次 '+d.step+' / '+d.steps+'　/　学习率 '+d.lr+'　/　当前训练损失 '+dec(d.current_loss):'　/　正在读取数据与模型');
+$('headline').textContent=err?'训练中断 · '+d.error:done?(d.opt?'验证集选中　·　'+d.winner:'训练与评估完成　·　第 '+d.best+' 轮权重入选'):labels[stage]+(d.epoch&&stage<4?'　·　第 '+d.epoch+' / '+d.total+' 轮':'');
+$('detail').textContent='用时 '+clock(d.elapsed)+(done?'　/　实际完成 '+h.length+' 轮　/　权重已重新加载核验':d.step?'　/　批次 '+d.step+' / '+d.steps+'　/　学习率 '+Number(d.lr.toPrecision(3))+'　/　当前训练损失 '+dec(d.current_loss):'　/　正在读取数据与模型');
 $('flow').innerHTML=labels.map((v,i)=>'<div class="step '+(i<stage||done?'past':i===stage?'current':'')+'"><span class="num">'+(i<stage||done?'✓':'0'+(i+1))+'</span><div>'+v+'<br><small>'+sub[i]+'</small></div></div>').join('');
-let stats=done?[['湖南测试准确率',pct(d.results.Hunan.acc)],['湖南测试宏 F1',dec(d.results.Hunan.f1)],['湖南测试宏 AUROC',dec(d.results.Hunan.auc)],['最佳验证损失',dec(best.val_ce)]]:[['最新验证准确率',pct(last?.val_acc)],['最新验证宏 F1',dec(last?.f1)],['最佳验证损失',dec(best?.val_ce)],['已选轮次',d.best||'—']];
+let stats=done?[['湖南测试准确率',pct(d.results.Hunan.acc)],['湖南测试宏 F1',dec(d.results.Hunan.f1)],['湖南测试宏 AUROC',dec(d.results.Hunan.auc)],['入选验证损失',dec(d.opt?d.chosen_ce:best.val_ce)]]:[['最新验证准确率',pct(last?.val_acc)],['最新验证宏 F1',dec(last?.f1)],['最佳验证损失',dec(best?.val_ce)],['已选轮次',d.best||'—']];
 $('stats').innerHTML=stats.map(([k,v])=>'<div><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
 function chart(id,keys,percent){
  let w=505,H=204, x=e=>44+(e-1)*445/(d.total-1), max=percent?1:Math.max(1,...h.flatMap(r=>keys.map(k=>r[k])))*1.07, y=v=>174-155*v/max;
  let svg='<svg class="chart" viewBox="0 0 505 204">';
  for(let i=0;i<=4;i++){let v=max*i/4;svg+='<path d="M44 '+y(v)+'H490" stroke="#e6eded"/><text x="36" y="'+(y(v)+4)+'" text-anchor="end">'+(percent?Math.round(v*100)+'%':v.toFixed(2))+'</text>'}
- for(let e of [1,5,10,15,20,25,30])svg+='<text x="'+x(e)+'" y="194" text-anchor="middle">'+e+'</text>';
+ for(let e of (d.longrun?[1,20,40,60,80,100]:d.opt?[1,3,6,9,12,15,18]:[1,5,10,15,20,25,30]))svg+='<text x="'+x(e)+'" y="194" text-anchor="middle">'+e+'</text>';
  if(best)svg+='<path d="M'+x(d.best)+' 10V174" stroke="#ce7b34" stroke-width="1.6" stroke-dasharray="4 4"/>';
  keys.forEach((k,i)=>{let color=i?'#4663c0':'#007b71';
  svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linejoin="round" points="'+h.map(r=>x(r.epoch)+','+y(r[k])).join(' ')+'"/>';
@@ -69,18 +81,72 @@ let counts=Object.entries(d.counts||{}), totals=['train','val','test'].map(k=>co
 $('sources').innerHTML='<div class="line">'+totals.map((n,i)=>'<i style="width:'+100*n/(totals.reduce((a,b)=>a+b)||1)+'%;background:'+['#007b71','#599ace','#e4a560'][i]+'"></i>').join('')+'</div>'+table(['来源','训练','验证','留出'],[...counts.map(([n,r])=>[n,num(r.train),num(r.val),num(r.test)]),['合计',...totals.map(num)]]);
 $('log').innerHTML=table(['轮次','验证损失','准确率','宏 F1','用时'],h.slice(-5).reverse().map(r=>[r.epoch+(r.epoch===d.best?' ★':''),dec(r.val_ce),pct(r.val_acc),dec(r.f1),r.seconds.toFixed(1)+'s']));
 $('gpu').textContent=(d.gpu||'正在初始化 GPU')+(d.memory?'　·　最近训练批次显存占用 '+d.memory+' GiB':'');
+if(d.opt){
+ document.querySelector('#loss').previousElementSibling.querySelector('h2').textContent='ResNet-50 损失变化';
+ document.querySelector('#score').previousElementSibling.querySelector('h2').textContent='ResNet-50 验证表现';
+}
+if(d.longrun){
+ if(d.class_counts){
+ const names=['正常','白斑','扁平苔藓','黏膜下纤维化','广义口腔癌'];
+ $('sources').insertAdjacentHTML('beforeend',table(['公开标签','训练','验证','留出'],d.classes.map((c,i)=>{
+ const row=d.class_counts[c]; return [names[i]+' · '+c,...['train','val','test'].map(k=>num(row[k]))];
+ })));
+ }
+ if(stage===3&&!done)$('detail').textContent+='　/　连续未改善 '+(d.stale||0)+' / 10';
+ const gate=document.createElement('section');
+ gate.style.overflowX='auto';
+ const target=[['准确率','acc',.9],['宏平均 F1','f1',.85],['宏平均 AUC','auc',.92]];
+ const old=d.previous_metrics||{acc:161/189,f1:.8436209313004988,auc:.9578722580320589};
+ const now=done?d.results.Hunan:null;
+ const fmt=(k,v)=>k==='acc'?pct(v):dec(v);
+ const verdict=now?target.filter(([label,k,goal])=>now[k]>=goal).length+' / 3 项达到数值目标':'训练中 · 留出集未评估';
+ gate.innerHTML='<div class="flex"><h2>主评估　·　湖南公开数据五分类</h2><span class="tag">'+verdict+'</span></div>'+table(['考核指标','目标 ≥','上轮组合','本轮入选','差距'],target.map(([label,k,goal])=>{const gap=now?now[k]-goal:null;return [label,fmt(k,goal),fmt(k,old[k]),now?fmt(k,now[k]):'—',now?'<span class="delta '+(gap>=0?'pos':'neg')+'">'+(gap>=0?'超出 ':'还差 ')+(k==='acc'?(Math.abs(gap)*100).toFixed(2)+' 个百分点':dec(Math.abs(gap)))+'</span>':'待复核']}))+'<p class="note">三源公开照片按实际标签评估。湖南覆盖全部五类，作为主评估集。沿用指导书 §7.2 的性能目标，按未舍入的数值判断是否达标。</p>';
+ $('stats').after(gate);
+ if(done){
+ if(d.winner==='Previous')$('headline').textContent='验证集选模完成　·　保留上轮三模型组合';
+ else if(d.winner.startsWith('Blend-'))$('headline').textContent='验证集选模完成　·　新模型权重 '+d.winner.split('-')[1]+'%';
+ const n=now.matrix.reduce((s,row,i)=>s+row[i],0);
+ gate.insertAdjacentHTML('beforeend','<p class="note">正确 '+n+' / '+now.n+' 张，达到 90% 至少需要 171 张。长程模型共训练 '+h.length+' 轮，最低验证损失在第 '+d.best+' 轮。'+(h.length<100?'全网微调触发早停。':'已达到轮数上限。')+'</p>');
+ const pool=d.results['合并'];
+ const weakest=Object.entries(now.recalls).sort((a,b)=>a[1].hit/a[1].n-b[1].hit/b[1].n)[0];
+ const [label,m]=weakest;
+ gate.insertAdjacentHTML('beforeend','<p class="note">湖南召回率最低的类别为 '+label+'，命中 '+m.hit+' / '+m.n+' 张（'+pct(m.hit/m.n)+'）。Cohen κ 为 '+dec(now.kappa)+'。</p>');
+ if(pool){
+ const cancer=pool.recalls.OCA;
+ if(cancer.hit<cancer.old){
+    gate.insertAdjacentHTML('beforeend','<p style="color:#963f1e;background:#fff3e6;border-radius:9px;padding:12px 15px;line-height:1.8"><strong>广义口腔癌召回下降</strong>　合并留出集从 '+cancer.old+'/'+cancer.n+'（'+pct(cancer.old/cancer.n)+'）降至 '+cancer.hit+'/'+cancer.n+'（'+pct(cancer.hit/cancer.n)+'）。其中 '+pool.matrix[4][0]+' 张被预测为正常。请结合各类表现解读合并结果。</p>');
+ }
+ const passed=Object.values(pool.passed).filter(Boolean).length;
+ gate.insertAdjacentHTML('beforeend','<div class="flex" style="margin-top:22px"><h2>补充评估　·　三源合并 '+pool.n+' 张</h2><span class="tag">'+passed+' / 3 项达到数值目标</span></div>'+table(['指标','目标 ≥','上轮组合','本轮入选','对照结果'],target.map(([label,k,goal])=>[label,fmt(k,goal),fmt(k,pool.previous[k]),fmt(k,pool[k]),pool.passed[k]?'达标':'未达标']))+'<p class="note">其中 '+pool.recalls.Normal.n+' 张为正常照片。OralTriD 和 SMART-OM 各只有两类，合并成绩受构成影响。下方可按来源查看召回率与混淆矩阵。</p>');
+ }
+ }
+}
 if(done){
  let sources=Object.keys(d.results);
  $('result').innerHTML='<section><div class="flex"><h2>留出集复核</h2><div class="tabs">'+sources.map((s,i)=>'<button data-n="'+i+'">'+s+'</button>').join('')+'</div></div><div class="row"><div id="compare"></div><div id="matrix"></div></div><div class="note" id="comment"></div></section>';
  function select(i){
   let r=d.results[sources[i]];
   document.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('active',i===j));
-  $('compare').innerHTML='<div class="tag">同一批图片的召回率对比 · '+r.n+' 张</div>'+table(['类别','原基线','联合训练','变化 / 百分点','命中'],d.classes.filter(c=>r.recalls[c]).map(c=>{
+  $('compare').innerHTML='<div class="tag">同一批图片的召回率对比 · '+r.n+' 张</div>'+table(['类别',d.longrun?'上轮组合':d.opt?'上轮联合':'原基线',d.opt?'本轮入选':'联合训练','变化 / 百分点','命中'],d.classes.filter(c=>r.recalls[c]).map(c=>{
    let {n,old,hit}=r.recalls[c],v=100*(hit-old)/n;return [c,pct(old/n),pct(hit/n),'<span class="delta '+(v<0?'neg':'pos')+'">'+(v>0?'+':'')+v.toFixed(2)+'</span>',hit+'/'+n]}));
   $('matrix').innerHTML='<div class="tag">混淆矩阵 · 行为真实标签，列为预测</div><table class="matrix"><tr><th></th>'+d.classes.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+r.matrix.map((row,j)=>{let n=row.reduce((a,b)=>a+b,0);return !n?'':'<tr><td>'+d.classes[j]+'</td>'+row.map(v=>'<td style="background:rgba(0,112,104,'+(.05+.90*v/n)+');color:'+(v/n>.55?'white':'#123640')+'">'+v+'</td>').join('')+'</tr>'}).join('')+'</table>';
-  $('comment').textContent=['沿用湖南原测试图。该集合此前已做过评估，适用于基线对照。','只评估白斑和扁平苔藓。官方验证图片及其相似组均未参与训练。','正常照片按可核对的编号和相似组拆分。20 张癌症照片全部留作复核，未核实其患者身份。'][i]+'　三个来源均有训练样本，结果不能代表新中心泛化能力。';
+  $('comment').textContent=['沿用湖南原测试图。该集合此前已做过评估，适用于基线对照。','只评估白斑和扁平苔藓。官方验证图片及其相似组均未参与训练。','正常照片按可核对的编号和相似组拆分。20 张癌症照片全部留作复核，未核实其患者身份。','三源按图片合并，未重新加权。正常照片占比较大，请同时检查每一类召回率。'][i]+'　三个来源均有训练样本，结果不能代表新中心泛化能力。';
+  if(d.longrun){
+   const wrong=r.matrix.flatMap((row,j)=>row.map((v,k)=>({v,j,k}))).filter(x=>x.j!==x.k&&x.v>0).sort((a,b)=>b.v-a.v);
+   const types=['正常','白斑','扁平苔藓','黏膜下纤维化','广义口腔癌'];
+   const hits=r.matrix.reduce((sum,row,j)=>sum+row[j],0);
+   const errors=wrong.slice(0,3).map(x=>types[x.j]+' → '+types[x.k]+' '+x.v+' 张').join('，');
+   $('comment').textContent='正确 '+hits+' / '+r.n+' 张（'+pct(hits/r.n)+'）。'+(errors?'常见误分为 '+errors+'。':'')+'　'+$('comment').textContent;
+  }
  }
  document.querySelectorAll('button').forEach(b=>b.onclick=()=>select(+b.dataset.n));
  select(0);
+ if(d.opt){
+ const box=document.createElement('section');
+ box.style.overflowX='auto';
+ box.innerHTML='<div class="flex"><h2>验证集选模</h2><small>558 张验证图 · 不依据留出集选模</small></div>'+table(['候选模型','加权交叉熵','湖南宏 F1','湖南白斑','湖南口腔癌','结果'],d.candidates.map(c=>[c.name,dec(c.ce),dec(c.h_f1),c.olk+'/36',c.oca+'/37',c.name===d.winner?'<span class="tag">入选</span>':c.eligible?'通过':'未通过']))+'<p class="note">与上轮联合模型相比，湖南验证集白斑和口腔癌各最多少答对 1 张，宏 F1 最多降低 0.01。在满足条件的候选中选加权交叉熵最低者。TTA 表示原图和水平翻转的预测取平均。上方训练曲线对应 ResNet-50，最低验证损失出现在第 '+d.best+' 轮。</p>';
+ if(d.longrun)box.querySelector('p').textContent='Previous 为上轮三模型组合，Long 是新训 ResNet-50，TTA 表示原图与翻转图取平均。Blend 后的数字为新模型分数所占百分比。要求湖南验证集白斑、口腔癌各最多少答对 1 张，宏 F1 最多下降 0.01。通过者按加权交叉熵最低选出。';
+ $('result').appendChild(box);
+ }
 }else if(!err){setTimeout(()=>location.reload(),stale?15000:3500)}
 </script></body></html>
